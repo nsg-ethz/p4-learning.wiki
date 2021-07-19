@@ -1,86 +1,32 @@
-# Simple Switch
+# BMv2 Simple Switch Documentation
 
-> This documentation is strongly inspired by [simple switch documentation](https://github.com/p4lang/behavioral-model/blob/master/docs/simple_switch.md)
+> This documentation is strongly inspired by the official [BMv2 Simple Switch documentation](https://github.com/p4lang/behavioral-model/blob/master/docs/simple_switch.md)
 
 ## Introduction
 
-The simple switch target is the de-facto architecture used in P4 development. The simple switch architecture is
-an implementation of the `abstract switch model` presented in the
-[P4-14 Specification](https://p4.org/p4-spec/p4-14/v1.0.4/tex/p4.pdf) (the first version of the P4 language). The simple
-switch target has been implemented using the `bmv2` library, which is a framework that allows developers to implement their own
-software p4 targets.
+The simple switch target is the de-facto architecture used in P4 development. The simple switch architecture is an implementation of the `abstract switch model` presented in the [P4-14 Specification](https://p4.org/p4-spec/p4-14/v1.1.0/tex/p4.pdf) (the first version of the P4 language). The simple switch target has been implemented using the `bmv2` library, which is a framework that allows developers to implement their own software P4 targets.
 
-In the second version of the language (P4-16, the one we use in this repository),
-several backwards-incompatible changes were made to the language and syntax. In particular, a large number
-of language features were eliminated from the language and moved into
-libraries including counters, checksum units, meters, etc. And thus, the core of the P4-16 language has been made
-very simple and advanced features that are unique to a target architecture
-are now described in the so called `architecture libraries`. The `v1model` architecture (the one we import
-at the beginning of every program) is the architecture library for the simple switch target. It includes the declaration
-of all the standard metadata and intrinsic metadata fields, extern functions, and switch architecture (or pipeline) package
-description.
+In the second version of the language (P4-16, the one we use in this repository), several backwards-incompatible changes were made to the language and syntax. In particular, a large number of language features were eliminated from the language and moved into libraries including counters, checksum units, meters, etc. And thus, the core of the P4-16 language has been made very simple and advanced features that are unique to a target architecture are now described in the so called `architecture libraries`. The `v1model` architecture (the one we import at the beginning of every program) is the architecture library for the simple switch target. It includes the declaration of all the standard metadata and intrinsic metadata fields, extern functions, and switch architecture (or pipeline) package description.
 
-The P4_16 language also now has a Portable Switch Architecture (PSA)
-defined in [its own specification](https://p4.org/specs).  As of
-September 2018, a partial implementation of the PSA architecture has
-been done, but it is not yet complete.  It will be implemented in a
-separate executable program named `psa_switch`, separate from the
-`simple_switch` program described here.
+The P4_16 language also now has a Portable Switch Architecture (PSA) defined in [its own specification](https://p4.org/p4-spec/docs/PSA-v1.1.0.pdf). As of September 2018, a partial implementation of the PSA architecture has been done, but it is not yet complete. It will be implemented in a separate executable program named `psa_switch`, different from the `simple_switch` program described here.
 
-In this document we will provide you important information regarding the simple
-switch architecture and the v1model library.
+In this document we will provide you important information regarding the simple switch architecture and the v1model library.
 
 ## Standard metadata
 
-The [`v1model.p4`](https://github.com/p4lang/p4c/blob/master/p4include/v1model.p4)
-architecture defines a long list of metadata fields. Each field has a different usage,
-some are writable others are read only and others are both. Some fields are populated by the switch
-and give you useful information like the ingress_port, timestamps, etc. Other fields can be used to
-tell the switch what to do (i.e egress_spec).
+The [`v1model.p4`](https://github.com/p4lang/p4c/blob/main/p4include/v1model.p4) architecture defines a long list of metadata fields. Each field has a different usage, some are writable others are read only and others are both. Some fields are populated by the switch and give you useful information like the `ingress_port`, timestamps, etc. Other fields can be used to tell the switch what to do (i.e `egress_spec`). For a P4_16 program using the v1model architecture and including the file `v1model.p4`, all of the fields below are part of the struct with type `standard_metadata_t`.
 
-For a P4_16 program using the v1model architecture and including the
-file `v1model.p4`, all of the fields below are part of the struct with
-type `standard_metadata_t`.
+Here are the fields:
 
-### Standard Metadata
+- `ingress_port (bit<9>)`: for new packets, the number of the ingress port on which the packet arrived to the device. Read only. For resubmited and recirculated packets, the ingress_port is 0.
 
-- `ingress_port`: For new packets, the number of the
-  ingress port on which the packet arrived to the device.  Read only.
-  For resubmited and recirculated packets, the ingress_port is 0.
+- `packet_length (bit<32>)`: for new packets from a port, or recirculated packets, the length of the packet in bytes. For cloned or resubmitted packets, you may need to include this in a list of fields to preserve, otherwise its value will become 0.
 
-- `egress_spec`: Can be assigned a value in ingress code
-  to control which output port a packet will go to.  The v1model extern action `mark_to_drop`,
-  have the side effect of assigning an implementation specific value
-  to this field (511 decimal for simple_switch), such that if
-  `egress_spec` has that value at the end of ingress processing, the
-  packet will be dropped and not stored in the packet buffer, nor sent
-  to egress processing.
+- `egress_spec (bit<9>)` can be assigned a value in ingress code to control which output port a packet will go to. The P4_14 primitive `drop`, and the v1model primitive action `mark_to_drop`, have the side effect of assigning an implementation specific value DROP_PORT to this field (511 decimal for `simple_switch` by default, but can be changed through the `--drop-port` target-specific command-line option), such that if `egress_spec` has that value at the end of ingress processing, the packet will be dropped and not stored in the packet buffer, nor sent to egress processing. If your P4 program assigns a value of DROP_PORT to `egress_spec`, it will still behave accordingly, even if you never call `mark_to_drop` (P4_16) or `drop` (P4_14).
 
-- `egress_port`: Only intended to be accessed during
-  egress processing, read only.  The output port this packet is
-  destined to.
+- `egress_port (bit<9>)`: Only intended to be accessed during egress processing, read only. The output port this packet is destined to.
 
-- `clone_spec`: should not be accessed directly. It is set by
-  the `clone` and `clone3` action primitives and is required for the
-  packet clone (or mirroring) feature. The "ingress to egress" clone
-  primitive action must be called from the ingress pipeline, and the
-  "egress to egress" clone primitive action must be called from the
-  egress pipeline.
-
-- `instance_type`: Contains a value that can be read by
-  your P4 code.  In ingress code, the value can be used to distinguish
-  whether the packet is newly arrived from a port (`NORMAL`), it was
-  the result of a resubmit primitive action (`RESUBMIT`), or it was the
-  result of a recirculate primitive action (`RECIRC`).  In egress processing,
-  can be used to determine whether the packet was produced as the
-  result of an ingress-to-egress clone primitive action (`INGRESS_CLONE`),
-  egress-to-egress clone primitive action (`EGRESS_CLONE`), multicast
-  replication specified during ingress processing (`REPLICATION`), or
-  none of those, so a normal unicast packet from ingress (`NORMAL`).
-
-  You can see the values of each instance type below, or copy this definitions
-  at the beginning of your P4 code.
-
+- `instance_type (bit<32>)`: contains a value that can be read by your P4 code. In ingress code, the value can be used to distinguish whether the packet is newly arrived from a port (`NORMAL`), it was the result of a resubmit primitive action (`RESUBMIT`), or it was the result of a recirculate primitive action (`RECIRC`). In egress processing, can be used to determine whether the packet was produced as the result of an ingress-to-egress clone primitive action (`INGRESS_CLONE`), egress-to-egress clone primitive action (`EGRESS_CLONE`), multicast replication specified during ingress processing (`REPLICATION`), or none of those, so a normal unicast packet from ingress (`NORMAL`). You can see the values of each instance type below, or copy this definitions at the beginning of your P4 code.
   ```
   #define PKT_INSTANCE_TYPE_NORMAL 0
   #define PKT_INSTANCE_TYPE_INGRESS_CLONE 1
@@ -91,83 +37,7 @@ type `standard_metadata_t`.
   #define PKT_INSTANCE_TYPE_RESUBMIT 6
   ```
 
-- `drop`: deprecated, not used by the simple switch.
-
-- `recirculate_port`: deprecated, not used by the simple switch.
-
-- `packet_length`: For new packets from a port, or
-  recirculated packets, the length of the packet in bytes.  For cloned
-  or resubmitted packets, you may need to include this in a list of
-  fields to preserve, otherwise its value will become 0.
-
-### Queueing Metadata
-
-Metadata information that is populated by the switch when going from the ingress to the egress pipeline. Thus,
-this metadata fields can only be accessed from the egress pipeline and they are read-only.
-
-- `enq_timestamp`:a timestamp, in microseconds, set when the packet is first
-enqueued.
-
-- `enq_qdepth`:the depth of the queue when the packet was first enqueued.
-
-- `deq_timedelta`: the time, in microseconds, that the packet spent in the
-
-- `deq_qdepth`:the depth of queue when the packet was dequeued.
-
-- `qid`: when there are multiple queues servicing each egress port (e.g. when
-priority queueing is enabled), each queue is assigned a fixed unique id, which
-is written to this field. Otherwise, this field is set to 0.
-TBD: `qid` is not currently part of type `standard_metadata_t` in v1model.
-Perhaps it should be added?
-
-### Intrinsic Metadata
-
-Each architecture usually defines its own intrinsic metadata fields, which are
-used in addition to the standard metadata fields to offer more advanced
-features. In the case of simple_switch, we have two separate intrinsic metadata
-headers. These headers are not strictly required by the architecture as it is
-possible to write a P4 program and run it through simple_switch without them
-being defined. However, their presence is required to enable some features of
-simple_switch. For most of these fields, there is no strict requirement as to
-the bitwidth, but we recommend that you follow our suggestions below. Some of
-these intrinsic metadata fields can be accessed (read and / or write) directly,
-others should only be accessed through primitive actions.
-
-- `ingress_global_timestamp`: a timestamp, in microseconds, set when the packet
-shows up on ingress. The clock is set to 0 every time the switch starts. This
-field can be read directly from either pipeline (ingress and egress) but should
-not be written to.
-
-- `egress_global_timestamp`: a timestamp, in microseconds, set when the packet
-starts egress processing. The clock is the same as for
-`ingress_global_timestamp`. This field should only be read from the egress
-pipeline, but should not be written to.
-
-- `lf_field_list`: used to store the learn id when calling `generate_digest`; do
-not access directly.
-
-- `mcast_grp`: needed for the multicast feature. This field needs to be written
-in the ingress pipeline when you wish the packet to be multicast. A value of 0
-means no multicast. This value must be one of a valid multicast group configured
-through bmv2 runtime interfaces.
-
-- `resbumit_flag`: should not be accessed directly. It is set by the
-`resubmit` action primitive and is required for the resubmit
-feature. As a reminder, `resubmit` needs to be called in the ingress
-pipeline.
-
-- `egress_rid`: needed for the multicast feature. This field is only valid in
-the egress pipeline and can only be read from. It is used to uniquely identify
-multicast copies of the same ingress packet.
-
-- `checksum_error`: Read only. 1 if a call to the
-  `verify_checksum` primitive action finds a checksum error, otherwise 0. Calls to
-  `verify_checksum` should be in the `VerifyChecksum`
-  control in v1model, which is executed after the parser and before
-  ingress. Deprecated in favour of `parser_error`.
-
-- `parser_error`: indicates if something wrong happened during parsing. Possible values are:
-
+- `parser_status` or `parser_error`: `parser_status` is the name in the P4_14 language specification. It has been renamed to `parser_error` in v1model. The value 0 or error.NoError (P4_16 + v1model) means no error. Otherwise, the value indicates what error occurred during parsing. Possible values are:
   ```
   error {
       NoError,           /// No error.
@@ -177,32 +47,43 @@ multicast copies of the same ingress packet.
       HeaderTooShort,    /// Extracting too many bits into a varbit field.
       ParserTimeout      /// Parser execution time limit exceeded.
   }
-  ```
 
-- `recirculate_flag`: should not be accessed directly. It is set by the
-`recirculate` action primitive and is required for the recirculate feature. As a
-reminder, `recirculate` needs to be called from the egress pipeline.
+### Queueing Metadata
 
-Several of these fields should be considered internal implementation
-details for how simple_switch implements some packet processing
-features.  They are: `lf_field_list`, `resubmit_flag`,
-`recirculate_flag`, and `clone_spec`.  They have the following
-properties in common:
+Queueing metadata are populated by the switch when going from the ingress to the egress pipeline. Thus, this metadata fields can only be accessed from the egress pipeline and they are read-only. For a P4_16 program using the v1model architecture and including the file `v1model.p4`, all of the fields below are part of the struct with type `standard_metadata_t`. There is no need to define your own struct type for these fields.
 
-- They are initialized to 0, and are assigned a compiler-chosen non-0
-  value when the corresponding primitive action is called.
-- Your P4 program should never assign them a value directly.
-- Reading the values may be helpful for debugging.
-- Reading them may also be useful for knowing whether the
-  corresponding primitive action was called earlier in the
-  execution of the P4 program, but if you want to know whether such a
-  use is portable to P4 implementations other than simple_switch, you
-  will have to check the documentation for that other implementation.
+Here are the fields:
+
+- `enq_timestamp (bit<32>)`: a timestamp, in microseconds, set when the packet is first enqueued.
+
+- `enq_qdepth (bit<19>)`: the depth of the queue when the packet was first enqueued.
+
+- `deq_timedelta (bit<32>)`: the time, in microseconds, that the packet spent in the
+
+- `deq_qdepth (bit<19>)`: the depth of queue when the packet was dequeued.
+
+- `qid (bit<5>)`: when there are multiple queues servicing each egress port (e.g. when priority queueing is enabled), each queue is assigned a fixed unique id, which is written to this field. Otherwise, this field is set to 0. TBD: `qid` is not currently part of type `standard_metadata_t` in v1model. Perhaps it should be added?
+
+### Intrinsic Metadata
+
+Each architecture usually defines its own intrinsic metadata fields, which are used in addition to the standard metadata fields to offer more advanced features. In the case of `simple_switch`, we have two separate intrinsic metadata headers. These headers are not strictly required by the architecture as it is possible to write a P4 program and run it through `simple_switch` without them being defined. However, their presence is required to enable some features of `simple_switch`. For most of these fields, there is no strict requirement as to
+the bitwidth, but we recommend that you follow our suggestions below. Some of these intrinsic metadata fields can be accessed (read and / or write) directly, others should only be accessed through primitive actions.
+
+- `ingress_global_timestamp (bit<48>)`: a timestamp, in microseconds, set when the packet shows up on ingress. The clock is set to 0 every time the switch starts. This field can be read directly from either pipeline (ingress and egress) but should not be written to.
+
+- `egress_global_timestamp (bit<48>)`: a timestamp, in microseconds, set when the packet starts egress processing. The clock is the same as for `ingress_global_timestamp`. This field should only be read from the egress pipeline, but should not be written to.
+
+- `mcast_grp (bit<16>)`: needed for the multicast feature. This field needs to be written in the ingress pipeline when you wish the packet to be multicast. A value of 0 means no multicast. This value must be one of a valid multicast group configured through BMv2 runtime interfaces.
+
+- `egress_rid (bit<16>)`: needed for the multicast feature. This field is only valid in the egress pipeline and can only be read from. It is used to uniquely identify multicast copies of the same ingress packet.
+
+- `checksum_error (bit<1>)`: Read only. 1 if a call to the `verify_checksum` primitive action finds a checksum error, otherwise 0. Calls to `verify_checksum` should be in the `VerifyChecksum` control in v1model, which is executed after the parser and before ingress.
+
+- `priority (bit<3>)`: packet priority in priority queueing. The possible priorities are between 0 (lowest priority) and 7 (highest priority).
 
 ## Externs
 
-There are extern types, functions and objects. They are all defined in the
-architecture file description [`v1model.p4`](https://github.com/p4lang/p4c/blob/master/p4include/v1model.p4).
+There are extern types, functions and objects. They are all defined in the architecture file description [`v1model.p4`](https://github.com/p4lang/p4c/blob/master/p4include/v1model.p4).
 
 - `counter`(bit<32> `size`, CounterType `type`): it allows you to declare an array of indirect counters, that can be increased 1 by 1.
 
