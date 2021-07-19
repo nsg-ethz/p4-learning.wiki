@@ -15,9 +15,9 @@ This documentation contains helpful information that will help you getting start
 
 #### Resources
 
-1. [Useful Scripts](useful-scripts.md): set of useful scripts.
-2. [Simple Switch](Simple-Switch.md): bmv2 Simple Switch implementation documentation.
-3. [Control Plane](Control-Plane.md): Simple Switch Control plane documentation.
-4. [Debugging and Troubleshooting](debugging-and-troubleshooting.md): debugging and troubleshooting guidelines.
-5. [*Scapy*](Scapy.md): packet manipulation library written in Python.
-6. [FAQ](FAQ.md): list of most asked questions from students.
+1. [Useful Scripts](useful-scripts): set of useful scripts.
+2. [Simple Switch](Simple-Switch): bmv2 Simple Switch implementation documentation.
+3. [Control Plane](Control-Plane): Simple Switch Control plane documentation.
+4. [Debugging and Troubleshooting](debugging-and-troubleshooting): debugging and troubleshooting guidelines.
+5. [*Scapy*](Scapy): packet manipulation library written in Python.
+6. [FAQ](FAQ): list of most asked questions from students.
