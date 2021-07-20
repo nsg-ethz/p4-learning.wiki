@@ -85,25 +85,21 @@ the bitwidth, but we recommend that you follow our suggestions below. Some of th
 
 There are extern types, functions and objects. They are all defined in the architecture file description [`v1model.p4`](https://github.com/p4lang/p4c/blob/master/p4include/v1model.p4).
 
-- `counter`(bit<32> `size`, CounterType `type`): it allows you to declare an array of indirect counters, that can be increased 1 by 1.
+- `counter(bit<32> size, CounterType type)`: it allows you to declare an array of indirect counters, that can be increased 1 by 1.
 
-   - void `count`(in bit<32> `index`): function that increases the counter at `index` by 1, and/or by the number of bytes in the packet.
+   - `void count(in bit<32> index)`: function that increases the counter at `index` by 1, and/or by the number of bytes in the packet.
 
-- `direct_counter`(CounterType `type`): it allows you to declare a direct counter, that later can be referenced with a table. Each time there
-is a match in the table the counter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet
-contains.
+- `direct_counter`(CounterType `type`): it allows you to declare a direct counter, that later can be referenced with a table. Each time there is a match in the table the counter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet contains.
 
-   - void count(): called automatically during the match-action of a given referenced table.
+   - `void count()`: called automatically during the match-action of a given referenced table.
 
-- `meter`(bit<32> `size`, MeterType type): it allows you to declare an array of indirect meters. Meters can either track packet or byte frequency.
+- `meter(bit<32> size, MeterType type)`: it allows you to declare an array of indirect meters. Meters can either track packet or byte frequency.
 
-   - void execute_meter(in bit<32> index, result): executes the meter at a given `index` and returns the status of the meter using a Colour.
+   - `void execute_meter(in bit<32> index, result)`: executes the meter at a given `index` and returns the status of the meter using a color.
 
-- `direct_meter`(MeterType Type): it allows you to declare a direct meter, that later can be references with a table, similarly to counters, Each time that
-there is a match in the table the meter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet
-contains.
+- `direct_meter(MeterType Type)`: it allows you to declare a direct meter, that later can be references with a table, similarly to counters, Each time that there is a match in the table the meter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet contains.
 
-   -void read(result): returns the colour for the last executed entry.
+   - void read(result): returns the color for the last executed entry.
 
 - `register`<T>(bit<32> size): it allows you to declare an array or register of size `size` and cell width of `T` (e.g bit<8>).
 
