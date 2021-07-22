@@ -103,7 +103,7 @@ There are extern types, functions and objects. They are all defined in the archi
 
 - `register(bit<32> size)`: it allows you to declare an array or register of size `size` and cell width of `T` (e.g bit<8>).
 
-   - `void read(out T result, in bit<32> index)`: function to read the content of cell at `index`. Stores the output at the variable result` (which must have width `T`).
+   - `void read(out T result, in bit<32> index)`: function to read the content of cell at `index`. Stores the output at the variable result (which must have width `T`).
 
    - `void write(in bit<32> index, in T value)`: function that write `value` (also with width `T`) at the cell `index`.
 
