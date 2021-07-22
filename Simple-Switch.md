@@ -89,83 +89,50 @@ There are extern types, functions and objects. They are all defined in the archi
 
    - `void count(in bit<32> index)`: function that increases the counter at `index` by 1, and/or by the number of bytes in the packet.
 
-- `direct_counter`(CounterType `type`): it allows you to declare a direct counter, that later can be referenced with a table. Each time there is a match in the table the counter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet contains.
+- `direct_counter(CounterType type)`: it allows you to declare a direct counter, that later can be referenced with a table. Each time there is a match in the table the counter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet contains.
 
    - `void count()`: called automatically during the match-action of a given referenced table.
 
 - `meter(bit<32> size, MeterType type)`: it allows you to declare an array of indirect meters. Meters can either track packet or byte frequency.
 
-   - `void execute_meter(in bit<32> index, result)`: executes the meter at a given `index` and returns the status of the meter using a color.
+   - `void execute_meter<T>(in bit<32> index, out T result)`: executes the meter at a given `index` and returns the status of the meter using a color.
 
-- `direct_meter(MeterType Type)`: it allows you to declare a direct meter, that later can be references with a table, similarly to counters, Each time that there is a match in the table the meter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet contains.
+- `direct_meter(MeterType Type)`: it allows you to declare a direct meter, that later can be references with a table, similarly to counters. Each time that there is a match in the table the meter at the position of the handle entry for that match gets increased by 1, or by the number of bytes the packet contains.
 
-   - void read(result): returns the color for the last executed entry.
+   - `void read(out T result)`: returns the color for the last executed entry.
 
-- `register`<T>(bit<32> size): it allows you to declare an array or register of size `size` and cell width of `T` (e.g bit<8>).
+- `register(bit<32> size)`: it allows you to declare an array or register of size `size` and cell width of `T` (e.g bit<8>).
 
-   - void read(result, bit<32> index): function to read the content of cell at `index`. Stores the output at the variable `result` (which must have width `T`).
-   - void write(bit<32> index, value): function that write `vale` (also with width `T`) at the cell `index`.
+   - `void read(out T result, in bit<32> index)`: function to read the content of cell at `index`. Stores the output at the variable result` (which must have width `T`).
 
-- `random`(result, lo, hi): returns a random value between `lo` and `hi` and stores it in `result`. The three variables must have the same type (width).
+   - `void write(in bit<32> index, in T value)`: function that write `value` (also with width `T`) at the cell `index`.
 
-- `digest`(receiver, data): function that allows you to digest small pieces
-of information and send them to the controller. The channel used to send
-the digested message depends on the switch architecture. In the simple
-switch digest is implemented using the socket library `nanomsg`.
-When using with the `simple_switch` you can set the
-receiver field to `1` always. Data needs to be a `struct` that contains all
- the variables, headers, or metadata you want to digest to the controller.
+- `void random<T>(out T result, in T lo, in T hi)`: generate a random value between `lo` and `hi` and stores it in `result`. The three variables must have the same type (width).
 
-- `mark_to_drop`(): simply sets the `standard_metadata.egress_spec` to a
- value that indicates the Traffic manager or end of egress to drop the packet.
- Note that, this function will no act as a `return`, meaning that if the program
- changes the `egress_spec` before leaving the `ingress` or `egress` pipeline
- the packet will not be dropped.
+- `void digest<T>(in bit<32> receiver, in T data)`: function that allows you to digest small pieces of information and send them to the controller. The channel used to send the digested message depends on the switch architecture. In the simple switch digest is implemented using the socket library `nanomsg`. When using with the `simple_switch` you can set the receiver field to `1` always. Data needs to be a `struct` that contains all the variables, headers, or metadata you want to digest to the controller.
 
-- `hash`(out O result, in HashAlgorithm algo, in T base, in D data, in M max):
-exectures the hash algorithm `algo` over `data` and stores the output in `result`.
-The output value will range between `base` and `max`. You can see the different
-available algorithms at the `v1model.p4` architecture [description](https://github.com/p4lang/p4c/blob/master/p4include/v1model.p4).
+- `void mark_to_drop(inout standard_metadata_t standard_metadata)`: simply sets the `standard_metadata.egress_spec` to a value that indicates the Traffic manager or end of egress to drop the packet. Note that, this function will no act as a `return`, meaning that if the program changes the `egress_spec` before leaving the `ingress` or `egress` pipeline the packet will not be dropped.
 
-- `verify_checksum`(in bool condition, in T data, inout O checksum, HashAlgorithm algo):
-function to verify the integrity of the received data. If `condition` is true it computes
-the hash algorithm `algo` over the struct `data` and compares the value with `checksum`. It
-then stores the output in `standard_metadata.checksum_error` (0 for valid, 1 for invalid).
+- `void hash<O, T, D, M>(out O result, in HashAlgorithm algo, in T base, in D data, in M max)`: exectures the hash algorithm `algo` over `data` and stores the output in `result`. The output value will range between `base` and `max`. You can see the different available algorithms at the `v1model.p4` architecture [description](https://github.com/p4lang/p4c/blob/master/p4include/v1model.p4).
 
-- `update_checksum`(in bool condition, in T data, inout O checksum, HashAlgorithm algo):
-function that allows you to update checksum fields after modifying some of
-the fields involved during the calculation. If `condition` is true, the `data` struct
-is hashed using the `algo` algorithm and stored in the `checksum` field of
-your choice. For example the `ipv4.checksum` field.
+- `void verify_checksum<T, O>(in bool condition, in T data, in O checksum, HashAlgorithm algo)`: function to verify the integrity of the received data. If `condition` is true it computes the hash algorithm `algo` over the struct `data` and compares the value with `checksum`. It then stores the output in `standard_metadata.checksum_error` (0 for valid, 1 for invalid).
 
-- `verify_checksum_with_payload`: same than `verify_checksum` but includes
-the packet payload after `data`.
+- `void update_checksum<T, O>(in bool condition, in T data, inout O checksum, HashAlgorithm algo)`: function that allows you to update checksum fields after modifying some of the fields involved during the calculation. If `condition` is true, the `data` struct
+is hashed using the `algo` algorithm and stored in the `checksum` field of your choice. For example the `ipv4.checksum` field.
 
-- `update_checksum_with_payload`: same than `update_checksum` but includes
-the packet payload after `data`.
+- `void verify_checksum_with_payload<T, O>(in bool condition, in T data, in O checksum, HashAlgorithm algo)`: same than `verify_checksum` but includes the packet payload after `data`.
 
-- `resubmit`(in T data): resubmits the original packet to the parser. It can be applied only at the ingress. At the
-end of the ingress the `original` packet (modifications will not be present)
-will be submitted again to the parser, however all the fields added in the `data`
-parameter will keep the value they had at the end of ingress from the `original` packet.
-If multiple resubmit actions get executed on one packet, only the field
-list from the last resubmit action is used, and only one packet is resubmitted.
+- `void update_checksum_with_payload<T, O>(in bool condition, in T data, inout O checksum, HashAlgorithm algo)`: same than `update_checksum` but includes the packet payload after `data`.
 
-- `recirculate`(in T data): recirculates the modified packet to the ingress. It can be applied only at
-the egress. This function marks the packet to be recirculated after egress deparsing, meaning that
-all the changes made to the packet will be kept in the recirculated one. Similarly
-to resubmit, some metadata fields can be kept using the `data` parameter.
+- `void resubmit<T>(in T data)`: resubmits the original packet to the parser. It can be applied only at the ingress. At the end of the ingress the `original` packet (modifications will not be present) will be submitted again to the parser, however all the fields added in the `data` parameter will keep the value they had at the end of ingress from the `original` packet. If multiple resubmit actions get executed on one packet, only the field list from the last resubmit action is used, and only one packet is resubmitted.
 
-- `clone`(in CloneType type, in bit<32> session): this functions allows you
-to create packet clones. For more information see its specific section [below](#cloning-packets).
+- `void recirculate<T>(in T data)`: recirculates the modified packet to the ingress. It can be applied only at the egress. This function marks the packet to be recirculated after egress deparsing, meaning that all the changes made to the packet will be kept in the recirculated one. Similarly to resubmit, some metadata fields can be kept using the `data` parameter.
 
-- `clone3`(in CloneType type, in bit<32> session, in T data): same than `clone` but allows you
-to copy some metadata fields to the cloned packet.
+- `void clone(in CloneType type, in bit<32> session)`: this functions allows you to create packet clones. For more information see its specific section [below](#cloning-packets).
 
-- `truncate`(in bit<32> length): function that allows you to truncate packets
-at the egress. The packet will only keep the amount of bytes you specify
-in the `length` parameter.  It can be executed at the ingress or egress, however
-it will only have effect during deparsing.
+- `void clone3<T>(in CloneType type, in bit<32> session, in T data)`: same than `clone` but allows you to copy some metadata fields to the cloned packet.
+
+- `void truncate(in bit<32> length)`: function that allows you to truncate packets at the egress. The packet will only keep the amount of bytes you specify in the `length` parameter.  It can be executed at the ingress or egress, however it will only have effect during deparsing.
 
 ## Advanced Features Examples
 
