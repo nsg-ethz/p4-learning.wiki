@@ -136,31 +136,25 @@ is hashed using the `algo` algorithm and stored in the `checksum` field of your 
 
 ## Advanced Features Examples
 
-In this section we explain how to use some of the most advanced features the simple switch provides. Most of them involve
-p4 code and control plane programming.
+In this section we explain how to use some of the most advanced features the simple switch provides. Most of them involve P4 code and control plane programming.
 
 ### Creating Multicast Groups
 
-In order to use the packet replication engine of the simple switch several things need to be done both in the P4 program and
-using the runtime interface or CLI.
+In order to use the packet replication engine of the simple switch several things need to be done both in the P4 program and using the runtime interface or CLI.
 
-First of all you need to create multicast groups, multicast nodes and associate them to ports and groups. That can be done using
-the `simple_switch_CLI` or the `SimpleSwitchThriftAPI` provided by *P4-Utils*:
+First of all you need to create multicast groups, multicast nodes and associate them to ports and groups. That can be done using the `simple_switch_CLI` or the `SimpleSwitchThriftAPI` provided by *P4-Utils*:
 
 1. Create a multicast group:
    ```
    mc_mgrp_create <id>
    ```
 
-2. Create a multicast node with a Replication id (rid)
+2. Create a multicast node with a *replication id* (`rid`)
    ```
    mc_node_create <rid> <port_number>
    ```
 
-   This function returns a `handle_id` which is some kind of identifier that needs to be used when associating the node with the multicast group. By default
-   the returned `handle_id` will be 0 for the first node we create, 1 for the next, and so on. Thus, we just have to remember in which order we added them. Note that
-   the `rid` and the `handle_id` are not the same. The `rid` can be set to the same for each node you create, and it is simply and identifier that will be attached to
-   every packet that gets multicasted using this `mc_node`. That value can be found at the egress by reading `standard_metadata.egress_rid`.
+   This function returns a `handle_id` which is some kind of identifier that needs to be used when associating the node with the multicast group. By default the returned `handle_id` will be 0 for the first node we create, 1 for the next, and so on. Thus, we just have to remember in which order we added them. Note that the `rid` and the `handle_id` are not the same. The `rid` can be set to the same for each node you create, and it is simply and identifier that will be attached to every packet that gets multicasted using this `mc_node`. That value can be found at the egress by reading `standard_metadata.egress_rid`.
 
 
 3. Assign node with multicast group:
@@ -168,8 +162,7 @@ the `simple_switch_CLI` or the `SimpleSwitchThriftAPI` provided by *P4-Utils*:
    mc_node_associate <mcast_grp_id> <node_handle_id>
    ```
 
-In the following example we will associate port 1,2 and 3 to the same multicast group using the `CLI`
-(translation to SimpleSwitchThriftAPI is one to one):
+In the following example we will associate port 1,2 and 3 to the same multicast group using the `CLI` (translation to SimpleSwitchThriftAPI is one to one):
 
 ```
 mc_mgrp_create 1
@@ -191,40 +184,31 @@ mc_node_create 0 1 2 3
 mc_node_associate 1 0
 ```
 
-Finally, once you have programmed the replication engine and added multicast groups you can use them in your P4 program. For that
-you need to write the value of the multicast group id you want to use for multicasting in the `standard_metadata.mcast_grp` during the
-ingress pipeline. Following our example, to send a packet to ports 1, 2 and 3 we would `standard_metadata.mcast_grp = 1`.
+Finally, once you have programmed the replication engine and added multicast groups you can use them in your P4 program. For that you need to write the value of the multicast group id you want to use for multicasting in the `standard_metadata.mcast_grp` during the ingress pipeline. Following our example, to send a packet to ports 1, 2 and 3 we would `standard_metadata.mcast_grp = 1`.
 
 
 
 ### Cloning Packets
 
-Cloning/mirroring packets is a very common switch feature. Cloning is used in order to create packet
-replicas and send them somewhere else. This can be used for monitoring, to send data to a control plane, etc.
+Cloning/mirroring packets is a very common switch feature. Cloning is used in order to create packet replicas and send them somewhere else. This can be used for monitoring, to send data to a control plane, etc.
 
 The simple switch provides two `extern` functions that can be used to clone packets:
 
 * `clone(in CloneType type, in bit<32> session)`
 * `clone3<T>(in CloneType type, in bit<32> session, in T data)`
 
-1. The first parameter in both externs is the type, simple switch allows two types `CloneType.I2E`, and
-`CloneType.E2E`. The first type can be used to send a copy of the original packet to
-the egress pipeline, the later sends a copy of the egress packet to the buffer mechanism.
+1. The first parameter in both externs is the type, simple switch allows two types `CloneType.I2E`, and `CloneType.E2E`. The first type can be used to send a copy of the original packet to the egress pipeline, the later sends a copy of the egress packet to the buffer mechanism.
 
-2. The second parameter is the `mirror id or session id`. The mirroring ID is used by the switch to know
-to which port the packet should be cloned to. This mapping needs to be configured using the control plane API or CLI doing the following:
+2. The second parameter is the `mirror id or session id`. The mirroring ID is used by the switch to know to which port the packet should be cloned to. This mapping needs to be configured using the control plane API or CLI doing the following:
 
     ```
     mirroring_add <session> <output_port>
     ```
 
-3. When using `clone3` you can add as a third parameter a metadata `struct`. When a packet is cloned all its metadata fields
-are reset to the default value (usually 0). When using `clone3` you can tell the switch to copy some metadata values so the cloned packet
-will be able to access them.
+3. When using `clone3` you can add as a third parameter a metadata `struct`. When a packet is cloned all its metadata fields are reset to the default value (usually 0). When using `clone3` you can tell the switch to copy some metadata values so the cloned packet will be able to access them.
 
 
-For example, lets say we want to send a copy of every packet to a controller that is listening at port number `7`, to do what
-we would:
+For example, lets say we want to send a copy of every packet to a controller that is listening at port number `7`, to do what we would:
 
 1. Add mirroring session using the CLI or API:
 
@@ -238,23 +222,12 @@ we would:
    clone(CloneType.I2E, 100)
    ```
 
-3. The packet will be cloned to the egress pipeline. To differentiate between a normal packet and a cloned one you need to use
-the `standard_metadata.instance_type` field (see above in the documentation). For packets cloned from the ingress pipeline, the
-`instance_type == 1`.
+3. The packet will be cloned to the egress pipeline. To differentiate between a normal packet and a cloned one you need to use the `standard_metadata.instance_type` field (see above in the documentation). For packets cloned from the ingress pipeline, the `instance_type == 1`.
 
 
 ### Packet Digests
 
-The simple switch target provides a way to send some small information (digests) to a controller
-by using the `digest` extern.
-
-Digest packets are sent in addition to the original packet, and thus there is no need to clone anything.
-So, for example, in the typical L2 learning case you would still want to forward a packet
-that missed the Source MAC lookup, while at the same time send a notification to the control plane.
-
-Simple switch digests are implemented using the socket library [Nanomsg](https://nanomsg.org/).
-
-The `digest` extern must be called from the ingress pipeline. And example follows:
+The simple switch target provides a way to send some small information (digests) to a controller by using the `digest` extern. Digest packets are sent in addition to the original packet, and thus there is no need to clone anything. So, for example, in the typical L2 learning case you would still want to forward a packet that missed the Source MAC lookup, while at the same time send a notification to the control plane. Simple switch digests are implemented using the socket library [Nanomsg](https://nanomsg.org/). The `digest` extern must be called from the ingress pipeline. An example follows.
 
 Lets say we have this metadata struct defined in our p4 code:
 
@@ -280,15 +253,14 @@ digest(1, meta.digest_data); //assume that metadata is called meta in the ingres
 
 > Note that the first parameter of digest is always 1.
 
-Receiving digested packets is not trivial, since the switch adds some control header that needs to be
-parsed, furthermore, for each digested packet, the switch expects an acknowledgement message (used to filter duplicates).
+Receiving digested packets is not trivial, since the switch adds some control header that needs to be parsed, furthermore, for each digested packet, the switch expects an acknowledgement message (used to filter duplicates).
 
 
 ## Using Strict Priority Queues
 
 Simple switch allows the use of multiple queues per output port. However, in order to use them you will need to do some small modifications.
 
-1. Uncomment `#define SSWITCH_PRIORITY_QUEUEING_ON` in the `bmv2/targets/simple_switch/simple_switch.h`.
+1. Uncomment `#define SSWITCH_PRIORITY_QUEUEING_ON` in the `bmv2/targets/simple_switch/simple_switch.h` file.
 2. Add this two metadata fields to the `v1model.p4` file:
 
     ```
@@ -297,7 +269,7 @@ Simple switch allows the use of multiple queues per output port. However, in ord
     @alias("intrinsic_metadata.priority")     bit<3> priority;
     ```
 
-    You can get the `v1model.p4` file from the `p4c` repo or in `p4c/p4include/v1model.p4`.
+    You can get the `v1model.p4` file from the [p4c repository](https://github.com/p4lang/p4c/blob/main/p4include/v1model.p4) or in `p4c/p4include/v1model.p4`.
 
 3. Copy the modified `v1model.p4` file to `/usr/local/share/p4c/p4include/`:
 
@@ -305,24 +277,15 @@ Simple switch allows the use of multiple queues per output port. However, in ord
     cp v1model.p4 /usr/local/share/p4c/p4include/
     ````
 
-4. Recompile the `bmv2` so the multiple queues are added
+4. Recompile the BMv2, so that multiple queues are added.
 
-By default you will have 8 strict priority queues, being 0 the highest priority and 7 the lowest. Packets in a higher priority queue will always be
-transmitted before than packets in a lower priority queue.
-
-To select the queue you want to use for your packets you need to set the `standard_metadata.priority` field to `0-7`.
-
-If needed you can individually configure the rate and the length of each queue. In order to do that you will have to modify the `simple_switch` code. I you
-want to do this ask and we can show you how to do it.
+By default you will have 8 strict priority queues, being 0 the highest priority and 7 the lowest. Packets in a higher priority queue will always be transmitted before than packets in a lower priority queue. To select the queue you want to use for your packets you need to set the `standard_metadata.priority` field to `0-7`. If needed you can individually configure the rate and the length of each queue. In order to do that you will have to modify the `simple_switch` code. If you want to do this ask and we can show you how to do it.
 
 ## Ingress and Egress Pipelines
 
-We have seen that packets can be processed in a wide range of manners. Depending if we want to unicast, multicast, clone, digest, resubmit or recirculate a packet
-can be processed differently. Also you might ask yourself what happens if we try to unicast and multicast at the same time, or resubmit and recirculate. In this section
-we explain how does simple switch handles those cases at the ingress and egress pipelines.
+We have seen that packets can be processed in a wide range of manners. Depending if we want to unicast, multicast, clone, digest, resubmit or recirculate a packet can be processed differently. Also you might ask yourself what happens if we try to unicast and multicast at the same time, or resubmit and recirculate. In this section we explain how does simple switch handles those cases at the ingress and egress pipelines.
 
-In order to understand how things are executed you have to check the
-[`simple_switch` implementation](https://github.com/p4lang/behavioral-model/blob/master/targets/simple_switch/simple_switch.cpp).
+In order to understand how things are executed you have to check the [`simple_switch` implementation](https://github.com/p4lang/behavioral-model/blob/master/targets/simple_switch/simple_switch.cpp).
 
 ### Ingress Pipeline
 
@@ -338,12 +301,9 @@ will get the `standard_metadata.instance_type` modified to the corresponding val
 3. The first two conditions can be executed in parallel. Now we will show some actions that are mutually exclusive, thus if one occurs
 the other can not happen. Furthermore, the order in which we show them here matter. Only the first true condition is executed by the switch.
 
-   1. Resubmit: If resubmit was called the packet will be send to the ingress control again with the original packet values and metadata fields.
-   You can preserve some fields by passing them to the resubmit action.
-   2. Multicast: If the `standard_metadata.mcast_grp` field was set during the ingress, the packet is copied n times depending on how you configured the switch
-   using the control plan API (see more in the [multicast section above](#creating-multicast-groups)).
-   3. Drop: If the `egress_port==511 or 0` the packet gets dropped. You can do that by calling the `mark_to_drop` action or by directly assigning those values
-   to the `egress_port` field.
+   1. Resubmit: If resubmit was called the packet will be send to the ingress control again with the original packet values and metadata fields. You can preserve some fields by passing them to the resubmit action.
+   2. Multicast: If the `standard_metadata.mcast_grp` field was set during the ingress, the packet is copied n times depending on how you configured the switch using the control plan API (see more in the [multicast section above](#creating-multicast-groups)).
+   3. Drop: If the `egress_port==511 or 0` the packet gets dropped. You can do that by calling the `mark_to_drop` action or by directly assigning those values to the `egress_port` field.
    4. Unicast: If non of the above is true, the packet is queued at the `egress_spec` port queues.
 
 
@@ -351,12 +311,9 @@ the other can not happen. Furthermore, the order in which we show them here matt
 
 In this section we will show what happens to packets after all the logic from the egress control has been executed.
 
-1. If `clone` or `clone3` were called in the egress pipeline, the packet will be cloned to the `egress_port` you specified using the mirroring
-id (for more information see the [cloning section](#cloning-packets)). This will send a copy of the egress packet to the egress control block,
-with the egress metadata unless specified with `clone3`.
+1. If `clone` or `clone3` were called in the egress pipeline, the packet will be cloned to the `egress_port` you specified using the mirroring id (for more information see the [cloning section](#cloning-packets)). This will send a copy of the egress packet to the egress control block, with the egress metadata unless specified with `clone3`.
 
-2. Now we will show some actions that are mutually exclusive, thus if one occurs
-the other can not happen. Furthermore, the order in which we show them here matter. Only the first true condition is executed by the switch.
+2. Now we will show some actions that are mutually exclusive, thus if one occurs the other can not happen. Furthermore, the order in which we show them here matter. Only the first true condition is executed by the switch.
 
    1. Drop: if you call `mark_to_drop` during the egress pipeline the packet will be directly dropped at the end of the pipeline.
    2. Recirculate: if you called the `recirculate` action the packet will be sent to the ingress pipeline again, with the packet as constructed by the
