@@ -5,7 +5,7 @@ This documentation contains helpful information that will help you getting start
 #### Getting Started With P4
 
 1. [P4 Tutorials](https://github.com/p4lang/tutorials): official P4 tutorials (they use the *P4Runtime*).
-2. [P4 Utils](https://github.com/nsg-ethz/p4-utils): *Mininet* Extension to build P4 networks.
+2. [P4-Utils](https://github.com/nsg-ethz/p4-utils): *Mininet* Extension to build P4 networks.
 
 #### P4 References
 
