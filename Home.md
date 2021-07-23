@@ -4,13 +4,13 @@ This documentation contains helpful information that will help you getting start
 
 #### Getting Started With P4
 
-1. [P4 Tutorials](https://github.com/p4lang/tutorials): official P4 tutorials (they use the *P4Runtime*).
-2. [P4-Utils](https://github.com/nsg-ethz/p4-utils): *Mininet* Extension to build P4 networks.
+1. [*P4 Tutorials*](https://github.com/p4lang/tutorials): official P4 tutorials (they use the *P4Runtime*).
+2. [*P4-Utils*](https://github.com/nsg-ethz/p4-utils): *Mininet* Extension to build P4 networks.
 
 #### P4 References
 
 1. [P4 Spec](https://p4.org/specs/): P4 Language and Related Specifications.
-3. [P4-guide](https://github.com/jafingerhut/p4-guide): contains a lot of useful information, examples, tests of what works or what does not, etc.
+3. [*P4-guide*](https://github.com/jafingerhut/p4-guide): contains a lot of useful information, examples, tests of what works or what does not, etc.
 3. [P4 Repositories](./p4lang-repository-structure.md): guide to the public *p4lang* repositories.
 
 #### Resources
@@ -18,6 +18,6 @@ This documentation contains helpful information that will help you getting start
 1. [Useful Scripts](useful-scripts): set of useful scripts.
 2. [Simple Switch](Simple-Switch): bmv2 Simple Switch implementation documentation.
 3. [Control Plane](Control-Plane): Simple Switch Control plane documentation.
-4. [Debugging and Troubleshooting](debugging-and-troubleshooting): debugging and troubleshooting guidelines.
+4. [Debugging and Troubleshooting](Debugging-and-Troubleshooting): debugging and troubleshooting guidelines.
 5. [*Scapy*](Scapy): packet manipulation library written in Python.
 6. [FAQ](FAQ): list of most asked questions from students.
