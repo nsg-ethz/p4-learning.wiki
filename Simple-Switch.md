@@ -149,7 +149,7 @@ First of all you need to create multicast groups, multicast nodes and associate 
    mc_mgrp_create <id>
    ```
 
-2. Create a multicast node with a *replication id* (`rid`).
+2. Create a multicast node with a *replication id* (`rid`):
    ```
    mc_node_create <rid> <port_number>
    ```
