@@ -149,7 +149,7 @@ First of all you need to create multicast groups, multicast nodes and associate 
    mc_mgrp_create <id>
    ```
 
-2. Create a multicast node with a *replication id* (`rid`)
+2. Create a multicast node with a *replication id* (`rid`).
    ```
    mc_node_create <rid> <port_number>
    ```
@@ -162,7 +162,7 @@ First of all you need to create multicast groups, multicast nodes and associate 
    mc_node_associate <mcast_grp_id> <node_handle_id>
    ```
 
-In the following example we will associate port 1,2 and 3 to the same multicast group using the `CLI` (translation to SimpleSwitchThriftAPI is one to one):
+In the following example we will associate port `1`,`2` and `3` to the same multicast group using the `CLI` (translation to `SimpleSwitchThriftAPI` is one to one):
 
 ```
 mc_mgrp_create 1
@@ -199,13 +199,13 @@ The simple switch provides two `extern` functions that can be used to clone pack
 
 1. The first parameter in both externs is the type, simple switch allows two types `CloneType.I2E`, and `CloneType.E2E`. The first type can be used to send a copy of the original packet to the egress pipeline, the later sends a copy of the egress packet to the buffer mechanism.
 
-2. The second parameter is the `mirror id or session id`. The mirroring ID is used by the switch to know to which port the packet should be cloned to. This mapping needs to be configured using the control plane API or CLI doing the following:
+2. The second parameter is the `*mirror id* or *session id*. The mirroring ID is used by the switch to know to which port the packet should be cloned to. This mapping needs to be configured using the control plane API or CLI by doing the following:
 
     ```
     mirroring_add <session> <output_port>
     ```
 
-3. When using `clone3` you can add as a third parameter a metadata `struct`. When a packet is cloned all its metadata fields are reset to the default value (usually 0). When using `clone3` you can tell the switch to copy some metadata values so the cloned packet will be able to access them.
+3. When using `clone3` you can add as a third parameter a metadata `struct`. When a packet is cloned all its metadata fields are reset to the default value (usually `0`). When using `clone3` you can tell the switch to copy some metadata values so the cloned packet will be able to access them.
 
 
 For example, lets say we want to send a copy of every packet to a controller that is listening at port number `7`, to do what we would:
