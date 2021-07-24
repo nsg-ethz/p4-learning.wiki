@@ -1,5 +1,3 @@
-# BMv2 *Simple Switch* Documentation
-
 > This documentation is strongly inspired by the official [BMv2 *Simple Switch* documentation](https://github.com/p4lang/behavioral-model/blob/master/docs/simple_switch.md)
 
 ## Introduction
