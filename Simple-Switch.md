@@ -1,12 +1,12 @@
-# BMv2 Simple Switch Documentation
+# BMv2 *Simple Switch* Documentation
 
 > This documentation is strongly inspired by the official [BMv2 *Simple Switch* documentation](https://github.com/p4lang/behavioral-model/blob/master/docs/simple_switch.md)
 
 ## Introduction
 
-The simple switch target is the de-facto architecture used in P4 development. The simple switch architecture is an implementation of the *abstract switch model* presented in the [*P4-14* Specification](https://p4.org/p4-spec/p4-14/v1.1.0/tex/p4.pdf) (the first version of the P4 language). The simple switch target has been implemented using the [*Behavioral Model* (BMv2)](https://github.com/p4lang/behavioral-model) library, which is a framework that allows developers to implement their own software P4 targets.
+The *Simple Switch* target is the de-facto architecture used in P4 development. The *Simple Switch* architecture is an implementation of the *abstract switch model* presented in the [*P4-14* Specification](https://p4.org/p4-spec/p4-14/v1.1.0/tex/p4.pdf) (the first version of the P4 language). The *Simple Switch* target has been implemented using the [*Behavioral Model* (BMv2)](https://github.com/p4lang/behavioral-model) library, which is a framework that allows developers to implement their own software P4 targets.
 
-In the second version of the language (*P4-16*, the one we use in this repository), several backwards-incompatible changes were made to the language and syntax. In particular, a large number of language features were eliminated from the language and moved into libraries including counters, checksum units, meters, etc. And thus, the core of the *P4-16* language has been made very simple and advanced features that are unique to a target architecture are now described in the so called *architecture libraries*. The *v1model* architecture (the one we import at the beginning of every program) is the architecture library for the simple switch target. It includes the declaration of all the standard metadata and intrinsic metadata fields, extern functions, and switch architecture (or pipeline) package description.
+In the second version of the language (*P4-16*, the one we use in this repository), several backwards-incompatible changes were made to the language and syntax. In particular, a large number of language features were eliminated from the language and moved into libraries including counters, checksum units, meters, etc. And thus, the core of the *P4-16* language has been made very simple and advanced features that are unique to a target architecture are now described in the so called *architecture libraries*. The *v1model* architecture (the one we import at the beginning of every program) is the architecture library for the *Simple Switch* target. It includes the declaration of all the standard metadata and intrinsic metadata fields, extern functions, and switch architecture (or pipeline) package description.
 
 The *P4_16* language also now has a *Portable Switch Architecture* (PSA) defined in [its own specification](https://p4.org/p4-spec/docs/PSA-v1.1.0.pdf). As of September 2018, a partial implementation of the PSA architecture has been done, but it is not yet complete. It will be implemented in a separate executable program named `psa_switch`, different from the `simple_switch` program described here.
 
@@ -109,7 +109,7 @@ There are extern types, functions and objects. They are all defined in the archi
 
 - `void random<T>(out T result, in T lo, in T hi)`: generate a random value between `lo` and `hi` and stores it in `result`. The three variables must have the same type (width).
 
-- `void digest<T>(in bit<32> receiver, in T data)`: function that allows you to digest small pieces of information and send them to the controller. The channel used to send the digested message depends on the switch architecture. In the simple switch digest is implemented using the socket library `nanomsg`. When using with the `simple_switch` you can set the receiver field to `1` always. Data needs to be a `struct` that contains all the variables, headers, or metadata you want to digest to the controller.
+- `void digest<T>(in bit<32> receiver, in T data)`: function that allows you to digest small pieces of information and send them to the controller. The channel used to send the digested message depends on the switch architecture. In the *Simple Switch*, digest is implemented using the socket library `nanomsg`. When using with the `simple_switch` you can set the receiver field to `1` always. Data needs to be a `struct` that contains all the variables, headers, or metadata you want to digest to the controller.
 
 - `void mark_to_drop(inout standard_metadata_t standard_metadata)`: simply sets the `standard_metadata.egress_spec` to a value that indicates the Traffic manager or end of egress to drop the packet. Note that, this function will no act as a `return`, meaning that if the program changes the `egress_spec` before leaving the `ingress` or `egress` pipeline the packet will not be dropped.
 
@@ -136,11 +136,11 @@ is hashed using the `algo` algorithm and stored in the `checksum` field of your 
 
 ## Advanced Features Examples
 
-In this section we explain how to use some of the most advanced features the simple switch provides. Most of them involve P4 code and control plane programming.
+In this section we explain how to use some of the most advanced features the *Simple Switch* provides. Most of them involve P4 code and control plane programming.
 
 ### Creating Multicast Groups
 
-In order to use the packet replication engine of the simple switch several things need to be done both in the P4 program and using the runtime interface or CLI.
+In order to use the packet replication engine of the *Simple Switch* several things need to be done both in the P4 program and using the runtime interface or CLI.
 
 First of all you need to create multicast groups, multicast nodes and associate them to ports and groups. That can be done using the `simple_switch_CLI` or the `SimpleSwitchThriftAPI` provided by *P4-Utils*:
 
@@ -192,12 +192,12 @@ Finally, once you have programmed the replication engine and added multicast gro
 
 Cloning/mirroring packets is a very common switch feature. Cloning is used in order to create packet replicas and send them somewhere else. This can be used for monitoring, to send data to a control plane, etc.
 
-The simple switch provides two `extern` functions that can be used to clone packets:
+The *Simple Switch* provides two `extern` functions that can be used to clone packets:
 
 * `clone(in CloneType type, in bit<32> session)`
 * `clone3<T>(in CloneType type, in bit<32> session, in T data)`
 
-1. The first parameter in both externs is the type, simple switch allows two types `CloneType.I2E`, and `CloneType.E2E`. The first type can be used to send a copy of the original packet to the egress pipeline, the later sends a copy of the egress packet to the buffer mechanism.
+1. The first parameter in both externs is the type, *Simple Switch* allows two types `CloneType.I2E`, and `CloneType.E2E`. The first type can be used to send a copy of the original packet to the egress pipeline, the later sends a copy of the egress packet to the buffer mechanism.
 
 2. The second parameter is the `*mirror id* or *session id*. The mirroring ID is used by the switch to know to which port the packet should be cloned to. This mapping needs to be configured using the control plane API or CLI by doing the following:
 
@@ -227,7 +227,7 @@ For example, lets say we want to send a copy of every packet to a controller tha
 
 ### Packet Digests
 
-The simple switch target provides a way to send some small information (digests) to a controller by using the `digest` extern. Digest packets are sent in addition to the original packet, and thus there is no need to clone anything. So, for example, in the typical L2 learning case you would still want to forward a packet that missed the Source MAC lookup, while at the same time send a notification to the control plane. Simple switch digests are implemented using the socket library [Nanomsg](https://nanomsg.org/). The `digest` extern must be called from the ingress pipeline. An example follows.
+The *Simple Switch* target provides a way to send some small information (digests) to a controller by using the `digest` extern. Digest packets are sent in addition to the original packet, and thus there is no need to clone anything. So, for example, in the typical L2 learning case you would still want to forward a packet that missed the Source MAC lookup, while at the same time send a notification to the control plane. *Simple Switch* digests are implemented using the socket library [Nanomsg](https://nanomsg.org/). The `digest` extern must be called from the ingress pipeline. An example follows.
 
 Lets say we have this metadata struct defined in our p4 code:
 
@@ -258,7 +258,7 @@ Receiving digested packets is not trivial, since the switch adds some control he
 
 ## Using Strict Priority Queues
 
-Simple switch allows the use of multiple queues per output port. However, in order to use them you will need to do some small modifications.
+*Simple Switch* allows the use of multiple queues per output port. However, in order to use them you will need to do some small modifications.
 
 1. Uncomment `#define SSWITCH_PRIORITY_QUEUEING_ON` in the `bmv2/targets/simple_switch/simple_switch.h` file.
 2. Add this two metadata fields to the `v1model.p4` file:
@@ -283,7 +283,7 @@ By default you will have 8 strict priority queues, being 0 the highest priority 
 
 ## Ingress and Egress Pipelines
 
-We have seen that packets can be processed in a wide range of manners. Depending if we want to unicast, multicast, clone, digest, resubmit or recirculate a packet can be processed differently. Also you might ask yourself what happens if we try to unicast and multicast at the same time, or resubmit and recirculate. In this section we explain how does simple switch handles those cases at the ingress and egress pipelines.
+We have seen that packets can be processed in a wide range of manners. Depending if we want to unicast, multicast, clone, digest, resubmit or recirculate a packet can be processed differently. Also you might ask yourself what happens if we try to unicast and multicast at the same time, or resubmit and recirculate. In this section we explain how does *Simple Switch* handles those cases at the ingress and egress pipelines.
 
 In order to understand how things are executed you have to check the [`simple_switch` implementation](https://github.com/p4lang/behavioral-model/blob/master/targets/simple_switch/simple_switch.cpp).
 
