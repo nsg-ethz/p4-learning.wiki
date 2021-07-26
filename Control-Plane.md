@@ -12,7 +12,7 @@ The following table shows different methods to configure the *Simple Switch* tha
 | Control Plane | Methods                                     |
 |:--------------|:--------------------------------------------|
 | `Thrift`      | [`SimpleSwitchThriftAPI`](#thrift-api), [`simple_switch_CLI`](#simple-switch-client)|
-| `P4Runtime`   | [`SimpleSwitchP4RuntimeAPI`](https://github.com/nsg-ethz/p4-utils/blob/junota/p4utils/utils/sswitch_p4runtime_API.py)|
+| `P4Runtime`   | [`SimpleSwitchP4RuntimeAPI`](#p4runtime-api)|
 
 
 ## *Simple Switch* Client
