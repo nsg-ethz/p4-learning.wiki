@@ -20,7 +20,7 @@ In order to be able to compile P4 code, run it in a software switch and create v
 - [*FRRouting*](https://frrouting.org/) is a free and open source Internet routing protocol suite for Linux and Unix platforms. It implements BGP, OSPF, RIP, IS-IS, PIM, LDP, BFD, Babel, PBR, OpenFabric and VRRP, with alpha support for EIGRP and NHRP. Router nodes in *P4-Utils* are based on *FRRouting*. It is not required for topologies without routers.
 - [*P4-Utils*](https://github.com/nsg-ethz/p4-utils) is an extension to *Mininet* that supports P4 devices. It was strongly inspired by the original [*p4app*](https://github.com/p4lang/p4app) from the [p4lang](https://github.com/p4lang) repository.
 
-Since the installation process can be a bit tedious and cumbersome, we provide you with a [virtual machine](#virtual-machine-vm] with all the required components already installed.
+Since the installation process can be a bit tedious and cumbersome, we provide you with a [virtual machine](#virtual-machine-vm) with all the required components already installed.
 
 > **Important**  
 > Some exercises or examples will only work (due to bug fixes) if you use the same version of BMv2 and P4C that we provide. See the following [installation](https://github.com/nsg-ethz/p4-learning/blob/junota/vm/bin/install-p4-tools.sh) script and use the same `commits`.
