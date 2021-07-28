@@ -27,5 +27,6 @@ Consider that `obj` is the main object contained in the JSON network configurati
 |`obj["options"]`|*removed*|Options to pass to the compiler (string).|
 |`obj["switch_cli"]`|*removed*|Default *Thrift* client binary to configure the switches (string).|
 |*not present*|`obj["tasks_file"]`|Path to the file that contains all the tasks to execute in the nodes (string).|
+|...|...|...|
 
 ### Python Network Configuration
