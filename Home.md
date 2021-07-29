@@ -5,8 +5,8 @@ This documentation contains helpful information that will help you getting start
 
 ### P4 Resources and Tutorials
 
-1. [P4 Spec](https://p4.org/specs/): P4 Language and Related Specifications.
-2. [*P4-guide*](https://github.com/jafingerhut/p4-guide): contains a lot of useful information, examples, tests of what works or what does not, etc.
+1. [P4 Specifications](https://p4.org/specs/): contains P4 Language and Related Specifications.
+2. [*P4-Guide*](https://github.com/jafingerhut/p4-guide): contains a lot of useful information, examples, tests of what works or what does not, etc.
 3. [*P4 Tutorials*](https://github.com/p4lang/tutorials): official P4 tutorials (they use the *P4Runtime*).
 
 
