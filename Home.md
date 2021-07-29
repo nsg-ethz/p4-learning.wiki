@@ -12,7 +12,7 @@ This documentation contains helpful information that will help you getting start
 
 ### Docs
 
-1. [Getting Sterted](Getting-Started): instructions for an easy deployment of P4-Learning.
+1. [Getting Started](Getting-Started): instructions for an easy deployment of P4-Learning.
 2. [Simple Switch](Simple-Switch): bmv2 Simple Switch implementation documentation.
 3. [Control Plane](Control-Plane): Simple Switch Control plane documentation.
 4. [Debugging and Troubleshooting](Debugging-and-Troubleshooting): debugging and troubleshooting guidelines.
