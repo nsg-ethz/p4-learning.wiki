@@ -13,6 +13,7 @@ This documentation contains helpful information that will help you getting start
 ### Docs
 
 - [Getting Started](Getting-Started): instructions for an easy deployment of P4-Learning.
+- [Migrate to the new version](Migrate-to-the-new-version): a guide to port old network configurations (for old examples and exercises) to the new version of the *P4-Utils*.
 - [BMv2 *Simple Switch*](BMv2-Simple-Switch): BMv2 *Simple Switch* implementation documentation.
 - [Control Plane](Control-Plane): Simple Switch Control plane documentation.
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting): debugging and troubleshooting guidelines.
