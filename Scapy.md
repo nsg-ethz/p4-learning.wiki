@@ -2,6 +2,6 @@ As written in the [official website](https://scapy.net/), *Scapy* is a powerful 
 
 #### Links
 
-1. [*Scapy*](https://scapy.net/)
-2. [Latest Documentation](https://scapy.readthedocs.io/en/latest/)
-3. [Basic Cheat Sheet](http://packetlife.net/media/library/36/scapy.pdf)
+- [*Scapy*](https://scapy.net/)
+- [Latest Documentation](https://scapy.readthedocs.io/en/latest/)
+- [Basic Cheat Sheet](http://packetlife.net/media/library/36/scapy.pdf)
