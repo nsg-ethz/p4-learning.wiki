@@ -18,5 +18,5 @@ This documentation contains helpful information that will help you getting start
 - [Control Plane](Control-Plane): Simple Switch Control plane documentation.
 - [Debugging and Troubleshooting](Debugging-and-Troubleshooting): debugging and troubleshooting guidelines.
 - [*Scapy*](Scapy): packet manipulation library written in Python.
-- [*P4-Utils*](https://github.com/nsg-ethz/p4-utils): *Mininet* Extension to build P4 networks.
+- [*P4-Utils*](https://github.com/nsg-ethz/p4-utils): *Mininet* extension to build P4 networks.
 - [FAQ](FAQ): list of most asked questions from students.
