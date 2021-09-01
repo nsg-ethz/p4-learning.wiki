@@ -1,6 +1,6 @@
 ## Clone this repository into your machine
 
-If you want to solve the exercises, run the examples or simply download the content get a local copy of this repository in your machine:
+If you have already installed the [requirements](#required-software) and want to solve the exercises, run the examples or simply download the content, get a local copy of this repository in your machine:
 
 ```bash
 git clone https://github.com/nsg-ethz/p4-learning.git
