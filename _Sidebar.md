@@ -4,5 +4,5 @@
 - [BMv2 *Simple Switch*](./BMv2-Simple-Switch)
 - [Control Plane](./Control-Plane)
 - [Debugging and Troubleshooting](./Debugging-and-Troubleshooting)
-- [Scapy](./Scapy)
+- [*Scapy*](./Scapy)
 - [FAQ](./FAQ)
