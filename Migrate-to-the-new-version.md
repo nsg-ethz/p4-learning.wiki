@@ -13,7 +13,7 @@ The recent update of *P4-Utils* introduced several improvements, affecting also 
 
 All the exercises and examples have been already migrated to the new version and they are now compatible with the new framework. However, should you have customized examples crafted from the old ones, please make sure that you have ported any controller to Python 3 and that the JSON network configuration file is compliant with the new specification.
 
-For further information about the new *P4-Utils*, check out the [**official documentation**](https://nsg-ethz.github.io/p4-utils/).
+**For further information about the new *P4-Utils*, check out the [online documentation](https://nsg-ethz.github.io/p4-utils/)**.
 
 ## How to migrate to the new version?
 
